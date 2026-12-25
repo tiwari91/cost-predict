@@ -108,6 +108,41 @@ export function estimateAwsResource(type: string, attrs: Record<string, unknown>
 			return { monthlyUsd, supported: true, details: `S3 Standard (~${gb}GB est.)` };
 		}
 
+		case "aws_dynamodb_table": {
+			const gb = num(attrs.estimated_storage_gb, 10);
+			const monthlyUsd = gb * 0.25 + 2.5;
+			return { monthlyUsd, supported: true, details: `DynamoDB (~${gb}GB + reqs)` };
+		}
+
+		case "aws_secretsmanager_secret": {
+			return { monthlyUsd: 0.4, supported: true, details: "Secrets Manager ($0.40/mo)" };
+		}
+
+		case "duplocloud_aws_load_balancer": {
+			const monthlyUsd = (0.0225 + 0.008) * HOURS_PER_MONTH;
+			return { monthlyUsd, supported: true, details: "Duplo AWS ALB" };
+		}
+
+		case "duplocloud_aws_efs_file_system": {
+			const gb = num(attrs.estimated_storage_gb, 100);
+			return { monthlyUsd: gb * 0.3, supported: true, details: `EFS Standard (~${gb}GB est.)` };
+		}
+
+		case "duplocloud_asg_profile": {
+			const cap = str(attrs.capacity, "t3.medium");
+			const cnt = num(attrs.desired_capacity, num(attrs.min_instance_count, 2));
+			const hr = ec2Table[cap] ?? 0.0416;
+			return { monthlyUsd: cnt * hr * HOURS_PER_MONTH, supported: true, details: `ASG ${cnt}x ${cap}` };
+		}
+
+		case "duplocloud_rds_instance": {
+			const cls = str(attrs.size, "db.t4g.medium");
+			const multiAz = Boolean(attrs.multi_az);
+			const hr = (rdsTable[cls] ?? 0.065) * (multiAz ? 2 : 1);
+			const gb = num(attrs.allocated_storage, 50);
+			return { monthlyUsd: hr * HOURS_PER_MONTH + gb * 0.115 * (multiAz ? 2 : 1), supported: true, details: `Duplo RDS ${cls}${multiAz ? " Multi-AZ" : ""}` };
+		}
+
 		case "aws_lambda_function": {
 			const memMb = num(attrs.memory_size, 128);
 			const inv = num(attrs.estimated_monthly_invocations, 1_000_000);

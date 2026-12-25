@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseTerraformPlan } from "./parsers/terraform.ts";
+import { parseTerraformHclPath } from "./parsers/hcl.ts";
 import { k8sWorkloadsToChanges, parseK8sManifests } from "./parsers/kubernetes.ts";
 import { calculateCostReport } from "./diff/calculator.ts";
 import { formatTerminalReport } from "./reporter/terminal.ts";
@@ -56,7 +57,11 @@ export function runCli(argv: string[]): { exitCode: number; output: string } {
 	}
 
 	let changes;
-	if (isYamlFile(files[0])) {
+	const firstPath = path.resolve(files[0]);
+	const isDirOrTf = fs.existsSync(firstPath) && (fs.statSync(firstPath).isDirectory() || firstPath.endsWith(".tf"));
+	if (isDirOrTf) {
+		changes = parseTerraformHclPath(firstPath);
+	} else if (isYamlFile(files[0])) {
 		if (files.length >= 2) {
 			const before = parseK8sManifests(fs.readFileSync(path.resolve(files[0]), "utf8"));
 			const after = parseK8sManifests(fs.readFileSync(path.resolve(files[1]), "utf8"));

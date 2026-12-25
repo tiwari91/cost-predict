@@ -1,0 +1,33 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "module.web.aws_instance.api",
+      "type": "aws_instance",
+      "name": "api",
+      "change": {
+        "actions": ["update"],
+        "before": {
+          "instance_type": "m5.xlarge",
+          "root_block_device": [{ "volume_size": 100, "volume_type": "gp2" }]
+        },
+        "after": {
+          "instance_type": "t4g.medium",
+          "root_block_device": [{ "volume_size": 50, "volume_type": "gp3" }]
+        }
+      }
+    },
+    {
+      "address": "aws_nat_gateway.unused_b",
+      "type": "aws_nat_gateway",
+      "name": "unused_b",
+      "change": {
+        "actions": ["delete"],
+        "before": {
+          "estimated_monthly_gb": 100
+        },
+        "after": null
+      }
+    }
+  ]
+}

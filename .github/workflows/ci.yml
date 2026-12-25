@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-cost-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Preview cost report on sample optimization PR
+        run: node src/cli.ts fixtures/sample-plan-optimize.json --format markdown --budget 50
+
+      - name: Preview Kubernetes scaling cost report
+        run: node src/cli.ts fixtures/k8s-deployment.yaml fixtures/k8s-scaled.yaml --format markdown
+
+      - name: Build Docker image
+        run: docker build -t cost-predict:ci .

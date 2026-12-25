@@ -1,0 +1,68 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "module.web.aws_instance.api",
+      "type": "aws_instance",
+      "name": "api",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "instance_type": "m5.large",
+          "root_block_device": [{ "volume_size": 50, "volume_type": "gp3" }]
+        }
+      }
+    },
+    {
+      "address": "module.db.aws_db_instance.main",
+      "type": "aws_db_instance",
+      "name": "main",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "instance_class": "db.t3.medium",
+          "allocated_storage": 100,
+          "multi_az": true
+        }
+      }
+    },
+    {
+      "address": "aws_nat_gateway.public_a",
+      "type": "aws_nat_gateway",
+      "name": "public_a",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "estimated_monthly_gb": 200
+        }
+      }
+    },
+    {
+      "address": "aws_lb.ingress",
+      "type": "aws_lb",
+      "name": "ingress",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "load_balancer_type": "application"
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket.assets",
+      "type": "aws_s3_bucket",
+      "name": "assets",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "estimated_storage_gb": 100
+        }
+      }
+    }
+  ]
+}

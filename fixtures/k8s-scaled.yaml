@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: prod
+spec:
+  replicas: 6
+  template:
+    spec:
+      containers:
+        - name: api
+          image: myapp/api:2.0
+          resources:
+            requests:
+              cpu: 1000m
+              memory: 2Gi
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis-cache
+  namespace: prod
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi

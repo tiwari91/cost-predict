@@ -1,0 +1,18 @@
+{
+  "name": "cost-predict",
+  "version": "0.1.0",
+  "description": "Predict monthly AWS cloud cost impact from Terraform plan JSON before merging a PR.",
+  "type": "module",
+  "bin": {
+    "cost-predict": "./src/cli.ts"
+  },
+  "scripts": {
+    "start": "node src/cli.ts fixtures/sample-plan-create.json",
+    "test": "node --test tests/cost-predict.test.ts"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "license": "MIT",
+  "author": "Shankar Tiwari"
+}

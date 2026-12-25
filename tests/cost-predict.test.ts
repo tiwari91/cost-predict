@@ -54,3 +54,16 @@ test("parses Kubernetes Deployment/StatefulSet YAML and diffs replica scaling co
 	assert.equal(diffReport.overBudget, true);
 	assert.ok(diffReport.totalDeltaUsd > 150, `Expected >$150/mo scaling delta, got ${diffReport.totalDeltaUsd}`);
 });
+
+test("pricing cache saves and reloads custom regional overrides cleanly", async () => {
+	const { loadCachedPrices, saveCachedPrices } = await import("../src/pricing/live.ts");
+	const tmpCache = path.resolve(".tmp-test-cache.json");
+	try {
+		saveCachedPrices({ updatedAt: "2026-12-25", region: "ap-south-1", ec2HourlyUsd: { "t3.micro": 0.0112 }, rdsHourlyUsd: {} }, tmpCache);
+		const loaded = loadCachedPrices(tmpCache);
+		assert.equal(loaded?.region, "ap-south-1");
+		assert.equal(loaded?.ec2HourlyUsd["t3.micro"], 0.0112);
+	} finally {
+		if (fs.existsSync(tmpCache)) fs.unlinkSync(tmpCache);
+	}
+});

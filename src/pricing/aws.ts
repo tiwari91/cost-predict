@@ -1,3 +1,4 @@
+import { loadCachedPrices } from "./live.ts";
 import type { PriceEstimate } from "../types.ts";
 
 const HOURS_PER_MONTH = 730;
@@ -53,11 +54,14 @@ function str(val: unknown, fallback: string): string {
 
 export function estimateAwsResource(type: string, attrs: Record<string, unknown> | null): PriceEstimate {
 	if (!attrs) return { monthlyUsd: 0, supported: true, details: "none" };
+	const cached = loadCachedPrices();
+	const ec2Table = cached ? { ...EC2_HOURLY_USD, ...cached.ec2HourlyUsd } : EC2_HOURLY_USD;
+	const rdsTable = cached ? { ...RDS_HOURLY_USD, ...cached.rdsHourlyUsd } : RDS_HOURLY_USD;
 
 	switch (type) {
 		case "aws_instance": {
 			const itype = str(attrs.instance_type, "t3.micro");
-			const hr = EC2_HOURLY_USD[itype] ?? 0.05;
+			const hr = ec2Table[itype] ?? 0.05;
 			const rootVol = Array.isArray(attrs.root_block_device) ? (attrs.root_block_device[0] as Record<string, unknown> | undefined) : undefined;
 			const gb = num(rootVol?.volume_size, 8);
 			const volType = str(rootVol?.volume_type, "gp3");
@@ -69,7 +73,7 @@ export function estimateAwsResource(type: string, attrs: Record<string, unknown>
 		case "aws_db_instance": {
 			const cls = str(attrs.instance_class, "db.t3.micro");
 			const multiAz = Boolean(attrs.multi_az);
-			const hr = (RDS_HOURLY_USD[cls] ?? 0.068) * (multiAz ? 2 : 1);
+			const hr = (rdsTable[cls] ?? 0.068) * (multiAz ? 2 : 1);
 			const gb = num(attrs.allocated_storage, 20);
 			const storage = gb * 0.115 * (multiAz ? 2 : 1);
 			const monthlyUsd = hr * HOURS_PER_MONTH + storage;

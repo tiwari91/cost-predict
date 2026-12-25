@@ -6,6 +6,7 @@ import { k8sWorkloadsToChanges, parseK8sManifests } from "./parsers/kubernetes.t
 import { calculateCostReport } from "./diff/calculator.ts";
 import { formatTerminalReport } from "./reporter/terminal.ts";
 import { formatMarkdownReport } from "./reporter/markdown.ts";
+import { refreshAwsPrices } from "./pricing/live.ts";
 
 function printHelp() {
 	console.log(`Usage: cost-predict <plan.json | manifest.yaml> [after.yaml] [options]
@@ -14,6 +15,7 @@ Options:
   --format <table|markdown|json>   Output format (default: table)
   --currency <USD|INR>             Currency for table output (default: USD)
   --budget <number>                Fail (exit code 2) if monthly USD increase exceeds limit
+  --refresh-prices                 Fetch latest AWS pricing index and update local cache
   -h, --help                       Show this help`);
 }
 
@@ -81,12 +83,25 @@ export function runCli(argv: string[]): { exitCode: number; output: string } {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-	try {
-		const res = runCli(process.argv.slice(2));
-		if (res.output) console.log(res.output);
-		process.exit(res.exitCode);
-	} catch (err) {
-		console.error(`cost-predict error: ${err instanceof Error ? err.message : String(err)}`);
-		process.exit(1);
+	const args = process.argv.slice(2);
+	if (args.includes("--refresh-prices")) {
+		refreshAwsPrices()
+			.then(r => {
+				console.log(`Updated AWS pricing cache (${r.source}, region=${r.cache.region}, updatedAt=${r.cache.updatedAt}).`);
+				process.exit(0);
+			})
+			.catch(err => {
+				console.error(`cost-predict error: ${err instanceof Error ? err.message : String(err)}`);
+				process.exit(1);
+			});
+	} else {
+		try {
+			const res = runCli(args);
+			if (res.output) console.log(res.output);
+			process.exit(res.exitCode);
+		} catch (err) {
+			console.error(`cost-predict error: ${err instanceof Error ? err.message : String(err)}`);
+			process.exit(1);
+		}
 	}
 }

@@ -1,0 +1,5 @@
+node_modules
+.cost-predict-cache.json
+.tmp-test-cache.json
+*.log
+.DS_Store
